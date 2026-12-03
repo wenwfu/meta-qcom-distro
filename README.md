@@ -31,6 +31,10 @@ revision: HEAD
 - **scarthgap:** Qualcomm Linux >= 1.4, aligned with Yocto Project 5.0 (LTS).
 - **kirkstone:** Qualcomm Linux <= 1.3, aligned with Yocto Project 4.0 (LTS).
 
+## Optional boot optimizations
+
+- [Prepare the EFI System Partition in initramfs](docs/initramfs-early-esp.md)
+
 ## Contributing
 
 Please submit any patches against the `meta-qcom-distro` layer by using

@@ -1,0 +1,71 @@
+#!/bin/sh
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: MIT
+
+earlyesp_enabled() {
+	earlyesp_uuid=${bootparam_initramfs_early_esp_partuuid:-}
+	case "$earlyesp_uuid" in
+		????????-????-????-????-????????????) ;;
+		*) return 1 ;;
+	esac
+
+	# Require a canonical, lower-case UUID before using it in a udev rule.
+	earlyesp_remaining=$earlyesp_uuid
+	for earlyesp_length in 8 4 4 4 12; do
+		earlyesp_field=${earlyesp_remaining%%-*}
+		[ "${#earlyesp_field}" -eq "$earlyesp_length" ] || return 1
+		case "$earlyesp_field" in
+			*[!0-9a-f]*) return 1 ;;
+		esac
+		earlyesp_remaining=${earlyesp_remaining#*-}
+	done
+	return 0
+}
+
+earlyesp_after_udev() {
+	[ "$1" = "post" ] && [ "$2" = "udev" ] || return 0
+
+	if ! udevadm trigger --type=devices --action=add "$earlyesp_path"; then
+		msg "WARNING: Could not trigger early ESP processing; continuing normal boot."
+		return 0
+	fi
+	# The udev module has already settled its initial coldplug. Bound this
+	# additional wait; the real-root coldplug can retry an unfinished event.
+	if ! udevadm settle --timeout=5; then
+		msg "WARNING: Early ESP processing did not settle; continuing normal boot."
+	fi
+	return 0
+}
+
+earlyesp_run() {
+	earlyesp_path=
+	# Read the kernel PARTUUID, without needing a udev database, filesystem
+	# scan, efivarfs mount or a fixed disk name.
+	for earlyesp_candidate in /sys/class/block/*; do
+		[ -r "$earlyesp_candidate/partition" ] || continue
+		[ -r "$earlyesp_candidate/uevent" ] || continue
+		earlyesp_candidate_uuid=
+		while IFS='=' read -r earlyesp_key earlyesp_value; do
+			[ "$earlyesp_key" = "PARTUUID" ] && earlyesp_candidate_uuid=$earlyesp_value
+		done < "$earlyesp_candidate/uevent"
+		[ "$earlyesp_candidate_uuid" = "$earlyesp_uuid" ] || continue
+		# Never choose an arbitrary disk when identifiers are duplicated.
+		[ -z "$earlyesp_path" ] || return 0
+		earlyesp_path=$earlyesp_candidate
+	done
+	[ -n "$earlyesp_path" ] || return 0
+
+	# Install before udevd starts so no rule reload is needed. /etc here
+	# belongs to the initramfs; only the resulting /run/udev state survives
+	# switch_root. Let blkid validate both the GPT type and filesystem.
+	mkdir -p /etc/udev/rules.d || return 0
+	if ! printf '%s\n' \
+		'ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", \' \
+		"ENV{PARTUUID}==\"$earlyesp_uuid\", \\" \
+		'ENV{ID_PART_ENTRY_TYPE}=="c12a7328-f81f-11d2-ba4b-00a0c93ec93b", \' \
+		'ENV{ID_FS_TYPE}=="vfat", TAG+="systemd"' \
+		> /etc/udev/rules.d/99-early-esp.rules; then
+		return 0
+	fi
+	add_module_post_hook earlyesp_after_udev
+}
