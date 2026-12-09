@@ -59,6 +59,7 @@ SPDX_INCLUDE_KERNEL_CONFIG ?= "1"
 
 # Pull in the initrd image by default
 INITRAMFS_IMAGE = "initramfs-rootfs-image"
+INITRAMFS_FSTYPES ?= "cpio.zst"
 
 INHERIT += "buildhistory"
 INHERIT += "image-buildinfo"
@@ -68,6 +69,7 @@ BUILDHISTORY_COMMIT = "1"
 
 # Disable weston idle timeout
 PACKAGECONFIG:append:pn-weston-init = " no-idle-timeout"
+PACKAGECONFIG:append:pn-weston = " rdp headless"
 
 PACKAGECONFIG:append:pn-qemu = " pixman virtfs vnc-jpeg vnc-sasl"
 

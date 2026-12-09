@@ -13,16 +13,21 @@ CORE_IMAGE_BASE_INSTALL += " \
     camx-kodiak \
     camx-lemans \
     camx-nhx \
+    camx-nord \
     camx-shikra \
     camx-talos \
     gst-plugins-imsdk-prop \
     iris-video-dlkm \
     kgsl-dlkm \
     libdiag-bin \
+    location-apis \
+    location-apis-testapp \
     onnxruntime-qnn \
     qcom-adreno \
     qcom-sensors-binaries \
     quickboot-camera-camx \
+    quickboot-camera-preview-camx \
+    quickboot-camera-readiness-camx \
 "
 
 CORE_IMAGE_BASE_INSTALL:append = " \

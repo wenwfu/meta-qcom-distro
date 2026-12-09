@@ -1,9 +1,13 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 SRC_URI:append:qcom-distro = " \
-    file://0002-wayland-Add-wayland_stream_connect-interface.patch \
-    file://0003-wayland-Label-sockets-under-run-with-wayland_runtime.patch \
-    file://0004-docker-Add-tunable-gated-optional-policy-for-dockerd.patch \
-    file://0005-xdg-Add-interface-for-mounting-on-Downloads-director.patch \
-    file://0006-docker-Add-tunable-for-mounting-on-XDG-Downloads-dir.patch \
+    file://0001-container-Label-run-cdi-as-container_runtime_t.patch \
+    file://0002-docker-allow-dockerd-to-connect-to-pipewire.patch \
+"
+
+# Enable Docker-related SELinux booleans when the virtualization distro feature is enabled.
+POLICY_BOOLEANS:append:qcom-distro = " \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'virtualization', \
+        'dockerd_connect_user_services=true \
+         dockerd_mounton_xdg_downloads=true', '', d)} \
 "

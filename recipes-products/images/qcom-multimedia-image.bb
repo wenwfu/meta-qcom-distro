@@ -22,6 +22,7 @@ CORE_IMAGE_BASE_INSTALL += " \
     ${@bb.utils.contains('DISTRO_FEATURES', 'virtualization', 'packagegroup-container', '', d)} \
     packagegroup-qcom-benchmark \
     packagegroup-qcom-quickboot \
+    packagegroup-qcom-quickboot-tests \
     packagegroup-qcom-test-pkgs \
     packagegroup-qcom-utilities-gpu-utils \
     pipewire \
@@ -35,15 +36,19 @@ CORE_IMAGE_BASE_INSTALL += " \
     tensorflow-lite-tools \
     thermald \
     userspace-resource-manager \
-    userspace-resource-manager-extensions \
     weston \
     weston-examples \
     weston-init \
     wireplumber \
 "
 
-# IMSDK currently only used and tested on ARMv8 (aarch64) machines.
-CORE_IMAGE_BASE_INSTALL:append:aarch64 = " gst-plugins-imsdk-oss gst-plugins-imsdk-python"
+# IMSDK and the CAMSS camera test recipes are limited to ARMv8 (aarch64).
+CORE_IMAGE_BASE_INSTALL:append:aarch64 = " \
+    gst-plugins-imsdk-oss \
+    gst-plugins-imsdk-python \
+    quickboot-camera-preview-camss \
+    quickboot-camera-readiness-camss \
+"
 
 require ../../recipes-quickboot/quickboot-support.inc
 
