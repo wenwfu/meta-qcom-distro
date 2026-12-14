@@ -22,3 +22,9 @@ POLICY_BOOLEANS:append:qcom-distro = " \
         'dockerd_connect_user_services=true \
          dockerd_mounton_xdg_downloads=true', '', d)} \
 "
+
+# PipeWire and WirePlumber run as system services under the system
+# systemd instance, so build their policies in system-service mode to
+# get the init_t domain transitions. The value is quoted because
+# refpolicy_common.inc passes it to make unquoted.
+POLICY_CUSTOM_BUILDOPT:qcom-distro = "'pipewire_system_service wireplumber_system_service'"
