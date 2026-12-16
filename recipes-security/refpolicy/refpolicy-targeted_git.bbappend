@@ -7,6 +7,9 @@ SRC_URI:append:qcom-distro = " \
     file://0009-policy-modules-services-virt-mount-namespace-cleanup.patch \
 "
 
+# Run the system-wide PipeWire and WirePlumber in their own domains.
+POLICY_CUSTOM_BUILDOPT:append:qcom-distro = " pipewire_system_service wireplumber_system_service"
+
 # Enable Docker-related SELinux booleans when the virtualization distro feature is enabled.
 POLICY_BOOLEANS:append:qcom-distro = " \
     ${@bb.utils.contains('DISTRO_FEATURES', 'virtualization', \
